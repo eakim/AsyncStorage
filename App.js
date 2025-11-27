@@ -5,8 +5,42 @@ import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const App = () => {
-  
+    const [inputValue, setInputValue] = useState('');
+    const [storedValue, setStoredValue] = useState('');
 
+    const storeData= async (value)=>{
+        try{
+            await AsyncStorage.setItem('@storage_Key', value);
+            console.log('Success');
+
+        }catch(e){
+            console.error('Failed',e);
+        }
+    };
+    const getData = async () =>{
+        try{
+            const value=await AsyncStorage.getItem('@storage_Key');
+            if(value!== null){
+                setStoredValue(value);
+                console.log('success');
+            }
+        } catch (e){
+                console.error('Failed',e);
+        }
+    };
+    const clearData= async()=>{
+        try{
+            await AsyncStorage.removeItem('@storage_Key');
+            setStoredValue('');
+            console.log('success');
+
+        }catch (e){
+            console.error('Failed',e);
+    }   
+    }
+    useEffect(() => {
+        getData();
+      }, []);
 
   return (
     <View style={styles.container}>
@@ -15,13 +49,15 @@ const App = () => {
       <TextInput
         style={styles.input}
         placeholder="Enter something..." 
+        value={inputValue}
+        onChangeText={setInputValue}
       />
       <View style={styles.spacer} >
-        <Button title="Store Data" testID='storeData'/>
-        <Button title="Retrieve Data" testID='retrieveData'/>
-        <Button title="Clear Data" testID='clearData'/>
+        <Button title="Store Data" testID='storeData' onPress={()=>storeData(inputValue)}/>
+        <Button title="Retrieve Data" testID='retrieveData' onPress={()=>getData()}/>
+        <Button title="Clear Data" testID='clearData' onPress={()=>clearData()}/>
       </View>
-      <Text style={styles.text} testID='storedId'></Text>
+      <Text style={styles.text} testID='storedId'>Stored Value: {storedValue}</Text>
     </View>
   );
 };
